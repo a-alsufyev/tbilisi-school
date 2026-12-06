@@ -15,7 +15,9 @@ import { isSafeSchoolIdentifier, normalizeUiLanguage } from "./src/lib/schools";
 import { recordVisit } from "./src/lib/visits";
 import { prepareDatabase } from "./src/db/bootstrap";
 import { listPublicDirectory } from "./src/db/lookup-queries";
-import { getSchoolDescription, listSchools, listSitemapSchools } from "./src/db/queries";
+import { getSchoolDescription, getSchoolReportTarget, listSchools, listSitemapSchools } from "./src/db/queries";
+import { allowReportRequest } from "./src/lib/report-rate";
+import { parseReportMessage, sendSchoolReport, TelegramConfigError } from "./src/lib/school-report";
 import { buildSitemap, canonicalize, injectSeo, matchPath, resolveSeo, robotsTxt } from "./src/seo/document";
 
 dotenv.config();
@@ -133,6 +135,46 @@ async function startServer() {
     res.json({
       yandexMapsApiKey: process.env.YANDEX_MAPS_API_KEY || "",
     });
+  });
+
+  app.post("/api/schools/:slug/report", async (req, res) => {
+    const { slug } = req.params;
+    if (!isSafeSchoolIdentifier(slug)) {
+      res.status(400).json({ error: "invalid_request" });
+      return;
+    }
+
+    const message = parseReportMessage(req.body);
+    if (!message) {
+      res.status(400).json({ error: "invalid_request" });
+      return;
+    }
+
+    if (!allowReportRequest(req.ip || "unknown")) {
+      res.status(429).json({ error: "rate_limited" });
+      return;
+    }
+
+    try {
+      const school = await getSchoolReportTarget(slug);
+      if (!school) {
+        res.status(404).json({ error: "not_found" });
+        return;
+      }
+      await sendSchoolReport({
+        school,
+        message,
+        pageUrl: `${publicOrigin(req)}/ru/schools/${slug}`,
+      });
+      res.json({ ok: true });
+    } catch (error) {
+      if (error instanceof TelegramConfigError) {
+        res.status(503).json({ error: "report_unavailable" });
+        return;
+      }
+      console.error("School report failed");
+      res.status(502).json({ error: "report_failed" });
+    }
   });
 
   app.post("/api/visits", async (req, res) => {

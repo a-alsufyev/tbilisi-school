@@ -16,6 +16,7 @@ import SchoolCard from "./SchoolCard";
 import CoverImage from "./CoverImage";
 import SchoolBadges from "./SchoolBadges";
 import DistrictMiniMap from "./DistrictMiniMap";
+import SchoolReportForm from "./SchoolReportForm";
 import { initialsOf, schoolPhotos } from "../lib/cover";
 
 interface CatalogProps {
@@ -261,6 +262,8 @@ const Catalog: React.FC<CatalogProps> = ({ schools, apiKey, selectedSchool }) =>
                 )}
               </div>
             </div>
+
+            <SchoolReportForm slug={selectedSchool.slug} />
           </div>
         </motion.div>
       </div>

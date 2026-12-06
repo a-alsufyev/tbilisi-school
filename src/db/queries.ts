@@ -58,6 +58,32 @@ export async function listSitemapSchools(): Promise<SitemapSchool[]> {
     .orderBy(asc(schools.slug));
 }
 
+export type SchoolReportTarget = {
+  slug: string;
+  name: string;
+  address: string;
+};
+
+export async function getSchoolReportTarget(slug: string): Promise<SchoolReportTarget | null> {
+  const [school] = await db.select().from(schools).where(eq(schools.slug, slug)).limit(1);
+  if (!school) return null;
+
+  const rows = await db
+    .select()
+    .from(schoolTranslations)
+    .where(eq(schoolTranslations.schoolId, school.id));
+
+  const nameLocale = isSupportedUiLang(school.nameLocale) ? school.nameLocale : "en";
+  const byLocale = (locale: string) => rows.find((row) => row.locale === locale)?.name.trim() ?? "";
+  const primary = byLocale(nameLocale) || byLocale("en") || byLocale("ru") || school.slug;
+
+  return {
+    slug: school.slug,
+    name: byLocale("ru") || primary,
+    address: school.address,
+  };
+}
+
 export async function getSchoolDescription(
   slug: string,
   locale: string
