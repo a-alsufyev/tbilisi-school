@@ -8,6 +8,8 @@ export default function SchoolReportForm({ slug }: { slug: string }) {
   const { t } = useTranslation();
   const [open, setOpen] = React.useState(false);
   const [message, setMessage] = React.useState("");
+  const [name, setName] = React.useState("");
+  const [contact, setContact] = React.useState("");
   const [status, setStatus] = React.useState<ReportStatus>("idle");
   const [errorKey, setErrorKey] = React.useState<"catalog.reportError" | "catalog.reportRateLimited" | null>(
     null
@@ -19,6 +21,15 @@ export default function SchoolReportForm({ slug }: { slug: string }) {
   }, [open]);
 
   const trimmed = message.trim();
+  const inputClass =
+    "mt-3 w-full rounded-xl border border-gray-200 px-4 py-3 text-gray-900 outline-none focus:border-indigo-400";
+
+  function noteEdit() {
+    if (status === "sent" || status === "error") {
+      setStatus("idle");
+      setErrorKey(null);
+    }
+  }
 
   async function onSubmit(event: React.FormEvent) {
     event.preventDefault();
@@ -30,7 +41,11 @@ export default function SchoolReportForm({ slug }: { slug: string }) {
       const response = await fetch(`/api/schools/${encodeURIComponent(slug)}/report`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ message: trimmed }),
+        body: JSON.stringify({
+          message: trimmed,
+          name: name.trim(),
+          contact: contact.trim(),
+        }),
       });
       if (!response.ok) {
         setErrorKey(response.status === 429 ? "catalog.reportRateLimited" : "catalog.reportError");
@@ -38,6 +53,8 @@ export default function SchoolReportForm({ slug }: { slug: string }) {
         return;
       }
       setMessage("");
+      setName("");
+      setContact("");
       setStatus("sent");
     } catch {
       setErrorKey("catalog.reportError");
@@ -62,15 +79,34 @@ export default function SchoolReportForm({ slug }: { slug: string }) {
             value={message}
             onChange={(event) => {
               setMessage(event.target.value);
-              if (status === "sent" || status === "error") {
-                setStatus("idle");
-                setErrorKey(null);
-              }
+              noteEdit();
             }}
             maxLength={2000}
             rows={4}
             placeholder={t("catalog.reportPlaceholder")}
-            className="mt-3 w-full resize-y rounded-xl border border-gray-200 px-4 py-3 text-gray-900 outline-none focus:border-indigo-400"
+            className={`${inputClass} resize-y`}
+          />
+          <input
+            value={name}
+            onChange={(event) => {
+              setName(event.target.value);
+              noteEdit();
+            }}
+            maxLength={200}
+            placeholder={t("catalog.reportName")}
+            aria-label={t("catalog.reportName")}
+            className={inputClass}
+          />
+          <input
+            value={contact}
+            onChange={(event) => {
+              setContact(event.target.value);
+              noteEdit();
+            }}
+            maxLength={300}
+            placeholder={t("catalog.reportContact")}
+            aria-label={t("catalog.reportContact")}
+            className={inputClass}
           />
           <div className="mt-3 flex flex-wrap items-center gap-3">
             <button

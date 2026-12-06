@@ -17,7 +17,7 @@ import { prepareDatabase } from "./src/db/bootstrap";
 import { listPublicDirectory } from "./src/db/lookup-queries";
 import { getSchoolDescription, getSchoolReportTarget, listSchools, listSitemapSchools } from "./src/db/queries";
 import { allowReportRequest } from "./src/lib/report-rate";
-import { parseReportMessage, sendSchoolReport, TelegramConfigError } from "./src/lib/school-report";
+import { parseSchoolReport, sendSchoolReport, TelegramConfigError } from "./src/lib/school-report";
 import { buildSitemap, canonicalize, injectSeo, matchPath, resolveSeo, robotsTxt } from "./src/seo/document";
 
 dotenv.config();
@@ -144,8 +144,8 @@ async function startServer() {
       return;
     }
 
-    const message = parseReportMessage(req.body);
-    if (!message) {
+    const report = parseSchoolReport(req.body);
+    if (!report) {
       res.status(400).json({ error: "invalid_request" });
       return;
     }
@@ -163,7 +163,9 @@ async function startServer() {
       }
       await sendSchoolReport({
         school,
-        message,
+        message: report.message,
+        name: report.name,
+        contact: report.contact,
         pageUrl: `${publicOrigin(req)}/ru/schools/${slug}`,
       });
       res.json({ ok: true });
