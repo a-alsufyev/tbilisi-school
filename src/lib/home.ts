@@ -44,7 +44,7 @@ export function hasCatalogQuery(query: CatalogQuery): boolean {
 }
 
 function searchable(school: School): string {
-  return [school.name, school.names.en, school.names.ru, school.names.ge, school.names.de, school.address, school.district]
+  return [school.name, school.names.en, school.names.ru, school.names.ka, school.names.de, school.names.hy, school.names.tr, school.address, school.district]
     .filter(Boolean)
     .join(" ")
     .toLowerCase();

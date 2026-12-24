@@ -1,4 +1,4 @@
-export const SUPPORTED_UI_LANGS = ["en", "ru", "ge", "de"] as const;
+export const SUPPORTED_UI_LANGS = ["en", "ru", "ka", "de", "hy", "tr"] as const;
 export type UiLang = (typeof SUPPORTED_UI_LANGS)[number];
 
 export function isSupportedUiLang(value: string | undefined): value is UiLang {
@@ -12,7 +12,7 @@ export function isSafeSchoolIdentifier(identifier: string): boolean {
 export function uiLanguageFromTags(tags: readonly string[]): UiLang {
   for (const raw of tags) {
     const base = raw.toLowerCase().split("-")[0];
-    if (base === "ka" || base === "ge") return "ge";
+    if (base === "ka" || base === "ge") return "ka";
     if (isSupportedUiLang(base)) return base;
   }
   return "en";
@@ -23,7 +23,7 @@ export function detectBrowserUiLanguage(): UiLang {
   return uiLanguageFromTags([navigator.language, ...(navigator.languages ?? [])]);
 }
 
-/** Prefer the visitor's Accept-Language order. `ka` is the same UI as `ge`. */
+/** Prefer the visitor's Accept-Language order. `ge` is the former UI code for Georgian. */
 export function uiLanguageFromAcceptLanguage(header: string | undefined): UiLang {
   if (!header) return "en";
   const ranked = header
@@ -41,9 +41,8 @@ export function uiLanguageFromAcceptLanguage(header: string | undefined): UiLang
 
 export function normalizeUiLanguage(lang: string): UiLang {
   const base = lang.toLowerCase().split("-")[0];
-  if (base === "ru") return "ru";
-  if (base === "ge" || base === "ka") return "ge";
-  if (base === "de") return "de";
+  if (base === "ge" || base === "ka") return "ka";
+  if (isSupportedUiLang(base)) return base;
   return "en";
 }
 

@@ -140,11 +140,11 @@ export function programMatches(field: string | undefined, query: string): boolea
 }
 
 const LANGUAGE_WORDS: { pattern: RegExp; code: InstructionLanguage }[] = [
-  { pattern: /english|englisch|английск|англоязыч|ინგლისურ/iu, code: "EN" },
-  { pattern: /russian|russisch|русск|რუსულ/iu, code: "RU" },
-  { pattern: /georgian|georgisch|грузин|ქართულ/iu, code: "GE" },
-  { pattern: /german|deutsch|немец|გერმანულ/iu, code: "DE" },
-  { pattern: /french|französisch|franzoesisch|француз|ფრანგულ/iu, code: "FR" },
+  { pattern: /english|englisch|английск|англоязыч|ინგლისურ|անգլերեն|ingilizce/iu, code: "EN" },
+  { pattern: /russian|russisch|русск|რუსულ|ռուսերեն|rusça|rusca/iu, code: "RU" },
+  { pattern: /georgian|georgisch|грузин|ქართულ|վրացերեն|gürcüce|gurcuce/iu, code: "GE" },
+  { pattern: /german|deutsch|немец|გერმანულ|գերմաներեն|almanca/iu, code: "DE" },
+  { pattern: /french|französisch|franzoesisch|француз|ფრანგულ|ֆրանսերեն|fransızca|fransizca/iu, code: "FR" },
 ];
 
 function wantedLanguages(codes: string[] | undefined): InstructionLanguage[] {
@@ -267,7 +267,7 @@ function foldName(value: string): string {
 }
 
 function schoolNames(school: School): string[] {
-  return [school.name, school.names.en, school.names.ru, school.names.ge, school.names.de]
+  return [school.name, school.names.en, school.names.ru, school.names.ka, school.names.de, school.names.hy, school.names.tr]
     .map(foldName)
     .filter(Boolean);
 }

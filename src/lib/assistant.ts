@@ -66,8 +66,10 @@ const MAX_CHARS = 2000;
 const FALLBACK: Record<UiLang, string> = {
   en: "I could not put an answer together. Please try rephrasing.",
   ru: "Не получилось сформулировать ответ. Попробуйте переформулировать запрос.",
-  ge: "პასუხის ჩამოყალიბება ვერ მოხერხდა. სცადეთ სხვაგვარად.",
+  ka: "პასუხის ჩამოყალიბება ვერ მოხერხდა. სცადეთ სხვაგვარად.",
   de: "Die Antwort konnte nicht formuliert werden. Bitte formulieren Sie die Frage anders.",
+  hy: "Չհաջողվեց ձևակերպել պատասխանը: Փորձեք այլ կերպ ձևակերպել հարցումը:",
+  tr: "Yanıt oluşturulamadı. Lütfen sorunuzu başka şekilde yazın.",
 };
 
 const promptDir = join(dirname(fileURLToPath(import.meta.url)), "../../prompt");
@@ -253,7 +255,7 @@ function applyPriceRank(filters: SchoolSearchFilters, text: string): SchoolSearc
 function userAddsSearchConstraint(text: string): boolean {
   if (resolveDistrictId(text) || resolveArea(text)) return true;
   if (/\b(?:GE|EN|RU|DE|FR|IB)\b/.test(text)) return true;
-  if (/английск|русск|грузин|немец|француз|english|russian|georgian|german|french|ინგლის|რუსულ|ქართულ|british|британ|american|американ|cambridge|кембридж|националь|финск/i.test(text)) return true;
+  if (/английск|русск|грузин|немец|француз|english|russian|georgian|german|french|ინგლის|რუსულ|ქართულ|անգլերեն|ռուսերեն|վրացերեն|գերմաներեն|ֆրանսերեն|ingilizce|rusça|rusca|gürcüce|gurcuce|almanca|fransızca|fransizca|british|британ|american|американ|cambridge|кембридж|националь|финск/i.test(text)) return true;
   return /\d/.test(text);
 }
 
@@ -389,11 +391,24 @@ function lastShownSlugs(messages: AssistantTurn[]): string[] {
 function joinQuotedPrograms(schools: AssistantSchool[], locale: UiLang): string {
   const parts = schools.map((school) => {
     const program = joinLookupLabels(school.programs);
-    const quoted = program || (locale === "ru" ? "не указана" : locale === "de" ? "nicht angegeben" : locale === "ge" ? "არ არის მითითებული" : "not listed");
+    const quoted =
+      program ||
+      (locale === "ru"
+        ? "не указана"
+        : locale === "de"
+          ? "nicht angegeben"
+          : locale === "ka"
+            ? "არ არის მითითებული"
+            : locale === "hy"
+              ? "նշված չէ"
+              : locale === "tr"
+                ? "belirtilmemiş"
+                : "not listed");
     return `${primarySchoolName(school)} («${quoted}»)`;
   });
   if (parts.length <= 1) return parts[0] ?? "";
-  const and = locale === "ru" ? " и " : locale === "de" ? " und " : locale === "ge" ? " და " : " and ";
+  const and =
+    locale === "ru" ? " и " : locale === "de" ? " und " : locale === "ka" ? " და " : locale === "hy" ? " և " : locale === "tr" ? " ve " : " and ";
   return `${parts.slice(0, -1).join(", ")}${and}${parts[parts.length - 1]}`;
 }
 
@@ -436,7 +451,7 @@ function shownProgramReply(
         : `Unter diesen Schulen steht dieses Programm im Katalog bei ${list}.`;
     return others ? `${head} Bei den übrigen gezeigten Schulen steht es nicht.` : head;
   }
-  if (locale === "ge") {
+  if (locale === "ka") {
     if (matches.length === 0) {
       return question === "international"
         ? "ამ სკოლებს კატალოგში საერთაშორისო პროგრამა არ აქვთ."
@@ -448,6 +463,32 @@ function shownProgramReply(
         ? `ამ სკოლებიდან საერთაშორისო პროგრამა კატალოგში აქვთ: ${list}.`
         : `ამ სკოლებიდან ეს პროგრამა კატალოგში აქვთ: ${list}.`;
     return others ? `${head} დანარჩენ ნაჩვენებ სკოლებს ის არ აქვთ.` : head;
+  }
+  if (locale === "hy") {
+    if (matches.length === 0) {
+      return question === "international"
+        ? "Այս դպրոցներից ոչ մեկի մոտ կատալոգում միջազգային ծրագիր նշված չէ:"
+        : "Այս դպրոցների մոտ կատալոգում այդ ծրագիրը նշված չէ:";
+    }
+    if (question === "list") return `Կատալոգում այս դպրոցների մոտ նշված են հետևյալ ծրագրերը՝ ${list}:`;
+    const head =
+      question === "international"
+        ? `Այս դպրոցներից միջազգային ծրագիր կատալոգում նշված է ${list}-ի մոտ:`
+        : `Այս դպրոցներից այդ ծրագիրը կատալոգում նշված է ${list}-ի մոտ:`;
+    return others ? `${head} Մյուս ցուցադրված դպրոցների մոտ այն չկա:` : head;
+  }
+  if (locale === "tr") {
+    if (matches.length === 0) {
+      return question === "international"
+        ? "Bu okulların hiçbirinde katalogda uluslararası bir program yok."
+        : "Bu okullarda katalogda bu program yok.";
+    }
+    if (question === "list") return `Katalogda bu okullar için şu programlar yazıyor: ${list}.`;
+    const head =
+      question === "international"
+        ? `Bu okullar arasında katalogda uluslararası programı olanlar: ${list}.`
+        : `Bu okullar arasında katalogda bu programı olanlar: ${list}.`;
+    return others ? `${head} Gösterilen diğer okullarda yok.` : head;
   }
   if (matches.length === 0) {
     return question === "international"
@@ -494,7 +535,7 @@ function shownCatalogNote(slugs: string[], schools: School[]): string {
 }
 
 function asksForSchools(text: string): boolean {
-  return /подбер|найд|ищ|школ|find|school|suche|სკოლ/i.test(text);
+  return /подбер|найд|ищ|школ|find|school|suche|სკოლ|դպրոց|okul/i.test(text);
 }
 
 function filtersAreEmpty(filters: SchoolSearchFilters): boolean {

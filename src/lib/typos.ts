@@ -282,42 +282,50 @@ function quote(value: string, locale: UiLang): string {
 const JOIN: Record<UiLang, string> = {
   en: " and ",
   ru: " и ",
-  ge: " და ",
+  ka: " და ",
+  hy: " և ",
+  tr: " ve ",
   de: " und ",
 };
 
 export function clarificationReply(typos: QueryTypo[], locale: UiLang): string {
   const list = typos.map((typo) => quote(typo.suggestion, locale)).join(JOIN[locale]);
   if (locale === "en") return `Did you mean ${list}?`;
-  if (locale === "ge") return `გთხოვთ დააზუსტოთ: იგულისხმეთ ${list}?`;
+  if (locale === "ka") return `გთხოვთ დააზუსტოთ: იგულისხმეთ ${list}?`;
   if (locale === "de") return `Meinten Sie ${list}?`;
+  if (locale === "hy") return `Խնդրում ենք ճշտել. նկատի ունեի՞ք ${list}:`;
+  if (locale === "tr") return `Lütfen netleştirin: ${list} mı demek istediniz?`;
   return `Уточните, пожалуйста: вы имели в виду ${list}?`;
 }
 
 export function typoDenialReply(locale: UiLang): string {
   if (locale === "en") return "Please write what you meant.";
-  if (locale === "ge") return "გთხოვთ, დაწეროთ, რა იგულისხმეთ.";
+  if (locale === "ka") return "გთხოვთ, დაწეროთ, რა იგულისხმეთ.";
   if (locale === "de") return "Bitte schreiben Sie, was Sie meinten.";
+  if (locale === "hy") return "Խնդրում ենք գրել, թե ինչ նկատի ունեիք:";
+  if (locale === "tr") return "Lütfen ne demek istediğinizi yazın.";
   return "Напишите, пожалуйста, что вы имели в виду.";
 }
 
 export function isTypoClarification(text: string): boolean {
-  return /вы имели в виду|Did you mean|იგულისხმეთ|Meinten Sie/i.test(text);
+  return /вы имели в виду|Did you mean|იგულისხმეთ|Meinten Sie|նկատի ունեի|mı demek istediniz/i.test(text);
 }
 
 export function isAffirmation(text: string): boolean {
-  return /^(да|ага|угу|ок|окей|хорошо|верно|именно|правильно|конечно|yes|yeah|yep|ok|okay|ja|genau|კი|დიახ)[.!?\s]*$/iu.test(
+  return /^(да|ага|угу|ок|окей|хорошо|верно|именно|правильно|конечно|yes|yeah|yep|ok|okay|ja|genau|კი|დიახ|այո|evet)[.!?\s]*$/iu.test(
     text.trim()
   );
 }
 
 export function isDenial(text: string): boolean {
-  return /^(нет|неа|no|nope|nein|არა)[.!?\s]*$/iu.test(text.trim());
+  return /^(нет|неа|no|nope|nein|არა|ոչ|hayır|hayir)[.!?\s]*$/iu.test(text.trim());
 }
 
 export function messageLocale(text: string, fallback: UiLang): UiLang {
-  if (/[ა-ჰ]/.test(text)) return "ge";
+  if (/[ა-ჰ]/.test(text)) return "ka";
+  if (/[\u0531-\u0587]/.test(text)) return "hy";
   if (/[а-яё]/i.test(text)) return "ru";
+  if (/[ğıüşöçİĞÜŞÖÇ]/.test(text)) return "tr";
   if (/[äöüß]/i.test(text) || /\b(schule|schulen|bitte|nicht|meinten)\b/i.test(text)) return "de";
   if (/[a-z]/i.test(text)) return "en";
   return fallback;

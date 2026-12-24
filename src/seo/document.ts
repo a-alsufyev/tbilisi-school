@@ -15,9 +15,16 @@ const INDEX = "index, follow";
 const NOINDEX_FOLLOW = "noindex, follow";
 const NOINDEX = "noindex, nofollow";
 
-const HTML_LANG: Record<UiLang, string> = { en: "en", ru: "ru", ge: "ka", de: "de" };
-const HREFLANG: Record<UiLang, string> = { en: "en", ru: "ru", ge: "ka", de: "de" };
-const OG_LOCALE: Record<UiLang, string> = { en: "en_US", ru: "ru_RU", ge: "ka_GE", de: "de_DE" };
+const HTML_LANG: Record<UiLang, string> = { en: "en", ru: "ru", ka: "ka", de: "de", hy: "hy", tr: "tr" };
+const HREFLANG: Record<UiLang, string> = { en: "en", ru: "ru", ka: "ka", de: "de", hy: "hy", tr: "tr" };
+const OG_LOCALE: Record<UiLang, string> = {
+  en: "en_US",
+  ru: "ru_RU",
+  ka: "ka_GE",
+  de: "de_DE",
+  hy: "hy_AM",
+  tr: "tr_TR",
+};
 const INSTRUCTION_BCP: Record<string, string> = { EN: "en", RU: "ru", GE: "ka", DE: "de", FR: "fr" };
 
 const STATIC_TAILS = ["", "/map", "/schools", "/directory", "/assistant", "/about"] as const;
@@ -123,7 +130,10 @@ export function canonicalize(
 
   const first = path.split("/").filter(Boolean)[0] ?? "";
   const reserved = path === "/admin" || first === "api" || first === "health";
-  if (!reserved && !isSupportedUiLang(first)) {
+  if (first === "ge") {
+    const rest = path.split("/").filter(Boolean).slice(1).join("/");
+    path = `/ka${rest ? `/${rest}` : ""}`;
+  } else if (!reserved && !isSupportedUiLang(first)) {
     const rest = path.split("/").filter(Boolean).slice(1).join("/");
     path = `/en${rest ? `/${rest}` : ""}`;
   }

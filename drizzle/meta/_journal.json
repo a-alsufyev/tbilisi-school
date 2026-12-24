@@ -71,6 +71,20 @@
       "when": 1791066000000,
       "tag": "0009_visit_daily",
       "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1791069000000,
+      "tag": "0010_event_daily",
+      "breakpoints": true
+    },
+    {
+      "idx": 11,
+      "version": "7",
+      "when": 1791072000000,
+      "tag": "0011_georgian_locale_ka",
+      "breakpoints": true
     }
   ]
 }

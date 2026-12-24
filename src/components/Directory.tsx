@@ -37,7 +37,7 @@ function isDirectoryPayload(value: unknown): value is DirectoryPayload {
 
 function compareLocale(language: string): string {
   const locale = normalizeUiLanguage(language);
-  return locale === "ge" ? "ka" : locale;
+  return locale;
 }
 
 const chip =

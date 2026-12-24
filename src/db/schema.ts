@@ -59,6 +59,17 @@ export const visitDaily = pgTable(
   (table) => [primaryKey({ columns: [table.day, table.country] })]
 );
 
+export const eventDaily = pgTable(
+  "event_daily",
+  {
+    day: date("day", { mode: "string" }).notNull(),
+    event: text("event").notNull(),
+    target: text("target").notNull(),
+    count: integer("count").notNull().default(0),
+  },
+  (table) => [primaryKey({ columns: [table.day, table.event, table.target] })]
+);
+
 export const lookupItems = pgTable(
   "lookup_items",
   {

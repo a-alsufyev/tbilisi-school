@@ -5,15 +5,21 @@ export type CostCurrency = "USD" | "EUR" | "GEL";
 export interface SchoolNames {
   en: string;
   ru: string;
-  ge: string;
+  ka: string;
   de: string;
+  hy: string;
+  tr: string;
+}
+
+export function emptySchoolNames(): SchoolNames {
+  return { en: "", ru: "", ka: "", de: "", hy: "", tr: "" };
 }
 
 export interface School {
   id: string;
   slug: string;
   name: string;
-  nameLocale: "en" | "ru" | "ge" | "de";
+  nameLocale: "en" | "ru" | "ka" | "de" | "hy" | "tr";
   names: SchoolNames;
   address: string;
   coordinates: string;

@@ -7,6 +7,7 @@ import { joinLookupLabels } from "../lib/lookups";
 import { primarySchoolName } from "../hooks/useSchoolTranslations";
 import { clearDialogue, getDialogue, sendDialogueMessage, setDialogueDraft, subscribeDialogue } from "../lib/assistant-session";
 import { formatSchoolCost } from "../lib/cost";
+import { trackEvent } from "../lib/track";
 import { externalHref } from "../lib/website";
 import type { School } from "../types";
 
@@ -173,7 +174,13 @@ function ComparisonTable({ schools }: { schools: School[] }) {
               return (
                 <td key={school.id} className="px-3 py-2 align-top text-gray-800">
                   {href ? (
-                    <a href={href} target="_blank" rel="noreferrer" className="break-all text-indigo-700 hover:underline">
+                    <a
+                      href={href}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="break-all text-indigo-700 hover:underline"
+                      onClick={() => trackEvent("school_website", school.slug)}
+                    >
                       {school.website}
                     </a>
                   ) : (

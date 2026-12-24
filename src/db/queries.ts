@@ -1,27 +1,27 @@
-import { asc, desc, eq, sql } from "drizzle-orm";
+import { and, asc, desc, eq, gte, inArray, sql } from "drizzle-orm";
 import { costBoundOf, costCurrencyOf, costPeriodOf, costYearOf, isCostStatus } from "../lib/cost";
 import { isSupportedUiLang } from "../lib/schools";
 import { db } from "./index";
 import { listLookupLinks, lookupLabelsForSchool } from "./lookup-queries";
-import { schools, schoolTranslations, visitDaily } from "./schema";
-import type { School } from "../types";
+import { eventDaily, schools, schoolTranslations, visitDaily } from "./schema";
+import { emptySchoolNames, type School, type SchoolNames } from "../types";
 
 export async function listSchools(): Promise<School[]> {
   const rows = await db.select().from(schools);
   const translations = await db.select().from(schoolTranslations);
   const lookupLinks = await listLookupLinks();
 
-  const bySchool = new Map<string, { en: string; ru: string; ge: string; de: string }>();
+  const bySchool = new Map<string, SchoolNames>();
   for (const row of translations) {
-    const current = bySchool.get(row.schoolId) ?? { en: "", ru: "", ge: "", de: "" };
-    if (row.locale === "en" || row.locale === "ru" || row.locale === "ge" || row.locale === "de") {
+    const current = bySchool.get(row.schoolId) ?? emptySchoolNames();
+    if (row.locale === "en" || row.locale === "ru" || row.locale === "ka" || row.locale === "de" || row.locale === "hy" || row.locale === "tr") {
       current[row.locale] = row.name;
     }
     bySchool.set(row.schoolId, current);
   }
 
   return rows.map((row) => {
-    const names = bySchool.get(row.id) ?? { en: "", ru: "", ge: "", de: "" };
+    const names = bySchool.get(row.id) ?? emptySchoolNames();
     const nameLocale = isSupportedUiLang(row.nameLocale) ? row.nameLocale : "en";
     const labels = lookupLabelsForSchool(lookupLinks, row.id);
     const coordinates =
@@ -84,6 +84,11 @@ export async function getSchoolReportTarget(slug: string): Promise<SchoolReportT
   };
 }
 
+export async function schoolSlugExists(slug: string): Promise<boolean> {
+  const [school] = await db.select({ slug: schools.slug }).from(schools).where(eq(schools.slug, slug)).limit(1);
+  return Boolean(school);
+}
+
 export async function getSchoolDescription(
   slug: string,
   locale: string
@@ -96,7 +101,8 @@ export async function getSchoolDescription(
     .from(schoolTranslations)
     .where(eq(schoolTranslations.schoolId, school.id));
 
-  const match = rows.find((r) => r.locale === locale) ?? rows.find((r) => r.locale === "en");
+  const normalized = locale === "ge" ? "ka" : locale;
+  const match = rows.find((r) => r.locale === normalized) ?? rows.find((r) => r.locale === "en");
   return match ? match.description : "";
 }
 
@@ -133,4 +139,30 @@ export async function listVisitDays(): Promise<VisitDay[]> {
     last.countries.push({ code: row.country, count: row.count });
   }
   return days;
+}
+
+export type EventTotal = { event: string; target: string; count: number };
+
+export async function incrementEventCount(day: string, event: string, target: string): Promise<void> {
+  await db
+    .insert(eventDaily)
+    .values({ day, event, target, count: 1 })
+    .onConflictDoUpdate({
+      target: [eventDaily.day, eventDaily.event, eventDaily.target],
+      set: { count: sql`${eventDaily.count} + 1` },
+    });
+}
+
+export async function listEventTotals(fromDay: string, events: readonly string[]): Promise<EventTotal[]> {
+  if (events.length === 0) return [];
+  const rows = await db
+    .select({
+      event: eventDaily.event,
+      target: eventDaily.target,
+      count: sql<number>`coalesce(sum(${eventDaily.count}), 0)`.mapWith(Number),
+    })
+    .from(eventDaily)
+    .where(and(gte(eventDaily.day, fromDay), inArray(eventDaily.event, [...events])))
+    .groupBy(eventDaily.event, eventDaily.target);
+  return rows;
 }

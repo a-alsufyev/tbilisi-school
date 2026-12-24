@@ -11,6 +11,8 @@ import dotenv from "dotenv";
 import { registerAdminRoutes } from "./src/admin/routes";
 import { AssistantConfigError, parseAssistantRequest, runAssistant } from "./src/lib/assistant";
 import { allowAssistantRequest } from "./src/lib/assistant-rate";
+import { allowEventRequest } from "./src/lib/event-rate";
+import { featuredSchoolSlugs, parseEventBody, recordEvent } from "./src/lib/events";
 import { isSafeSchoolIdentifier, normalizeUiLanguage } from "./src/lib/schools";
 import { recordVisit } from "./src/lib/visits";
 import { prepareDatabase } from "./src/db/bootstrap";
@@ -185,6 +187,40 @@ async function startServer() {
       res.json({ ok: true });
     } catch (error) {
       console.error("Error incrementing visits:", error);
+      res.status(500).json({ error: "Internal server error" });
+    }
+  });
+
+  app.post("/api/events", async (req, res) => {
+    const parsed = parseEventBody(req.body);
+    if (!parsed) {
+      res.status(400).json({ error: "invalid_request" });
+      return;
+    }
+
+    if (!allowEventRequest(req.ip || "unknown")) {
+      res.status(429).json({ error: "rate_limited" });
+      return;
+    }
+
+    try {
+      const result = await recordEvent(parsed);
+      if (result === "unknown_school") {
+        res.status(400).json({ error: "invalid_request" });
+        return;
+      }
+      res.json({ ok: true });
+    } catch (error) {
+      console.error("Error recording event:", error);
+      res.status(500).json({ error: "Internal server error" });
+    }
+  });
+
+  app.get("/api/featured", async (_req, res) => {
+    try {
+      res.json({ slugs: await featuredSchoolSlugs() });
+    } catch (error) {
+      console.error("Error reading featured schools:", error);
       res.status(500).json({ error: "Internal server error" });
     }
   });

@@ -1,6 +1,6 @@
 import type { CostCurrency, CostPeriod, CostStatus } from "../types";
 
-export const ADMIN_LOCALES = ["en", "ru", "ge", "de"] as const;
+export const ADMIN_LOCALES = ["en", "ru", "ka", "de", "hy", "tr"] as const;
 export type AdminLocale = (typeof ADMIN_LOCALES)[number];
 
 export type AdminTranslation = {
@@ -39,8 +39,10 @@ export function blankTranslations(): Record<AdminLocale, AdminTranslation> {
   return {
     en: { name: "", description: "" },
     ru: { name: "", description: "" },
-    ge: { name: "", description: "" },
+    ka: { name: "", description: "" },
     de: { name: "", description: "" },
+    hy: { name: "", description: "" },
+    tr: { name: "", description: "" },
   };
 }
 

@@ -28,6 +28,7 @@ import {
   listLookupItems,
   updateLookupItem,
 } from "../db/lookup-queries";
+import { adminEventStats } from "../lib/events";
 import { visitDays } from "../lib/visits";
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -170,6 +171,10 @@ async function listVisits(_req: Request, res: Response): Promise<void> {
   res.json(await visitDays());
 }
 
+async function listEvents(_req: Request, res: Response): Promise<void> {
+  res.json(await adminEventStats());
+}
+
 async function listLookups(_req: Request, res: Response): Promise<void> {
   res.json(await listLookupItems());
 }
@@ -248,6 +253,7 @@ export function registerAdminRoutes(app: Express): void {
   app.post("/api/admin/schools", requireAdmin, asyncRoute(create));
   app.put("/api/admin/schools/:id", requireAdmin, asyncRoute(update));
   app.get("/api/admin/visits", requireAdmin, asyncRoute(listVisits));
+  app.get("/api/admin/events", requireAdmin, asyncRoute(listEvents));
   app.get("/api/admin/lookups", requireAdmin, asyncRoute(listLookups));
   app.post("/api/admin/lookups", requireAdmin, asyncRoute(createLookup));
   app.patch("/api/admin/lookups/:id", requireAdmin, asyncRoute(renameLookup));

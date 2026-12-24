@@ -47,8 +47,10 @@ function asSchool(value: unknown): School | null {
     names: {
       en: typeof names.en === "string" ? names.en : "",
       ru: typeof names.ru === "string" ? names.ru : "",
-      ge: typeof names.ge === "string" ? names.ge : "",
+      ka: typeof names.ka === "string" ? names.ka : typeof names.ge === "string" ? names.ge : "",
       de: typeof names.de === "string" ? names.de : "",
+      hy: typeof names.hy === "string" ? names.hy : "",
+      tr: typeof names.tr === "string" ? names.tr : "",
     },
     address: typeof row.address === "string" ? row.address : "",
     coordinates: typeof row.coordinates === "string" ? row.coordinates : "",

@@ -4,6 +4,7 @@ import { useTranslation } from "react-i18next";
 import Header from "./Header";
 import Footer from "./Footer";
 import { isSupportedUiLang } from "../lib/schools";
+import { pageTargetFromPath, trackEvent } from "../lib/track";
 import type { Config, School } from "../types";
 
 const VISIT_SESSION_KEY = "tbilisi-schools-visit-counted";
@@ -40,6 +41,16 @@ export default function LangLayout({ schools, config, loadError }: LangLayoutPro
       }
     });
   }, []);
+
+  useEffect(() => {
+    const section = pageTargetFromPath(location.pathname);
+    if (section) trackEvent("page_view", section);
+  }, [location.pathname]);
+
+  if (lang === "ge") {
+    const rest = location.pathname.replace(/^\/[^/]+/, "") || "";
+    return <Navigate to={`/ka${rest}${location.search}`} replace state={location.state} />;
+  }
 
   if (!isSupportedUiLang(lang)) {
     const rest = location.pathname.replace(/^\/[^/]+/, "") || "";

@@ -11,6 +11,7 @@ import { formatInstructionLanguagesLabel } from "../admin/languages";
 import { joinLookupLabels } from "../lib/lookups";
 import { costStatusOf, formatCostAmount, formatCostStatusText } from "../lib/cost";
 import { normalizeUiLanguage, schoolReturnTo } from "../lib/schools";
+import { trackEvent } from "../lib/track";
 import MapView from "./Map";
 import SchoolCard from "./SchoolCard";
 import CoverImage from "./CoverImage";
@@ -46,6 +47,10 @@ const Catalog: React.FC<CatalogProps> = ({ schools, apiKey, selectedSchool }) =>
   const [description, setDescription] = React.useState<string | null>(null);
   const [isLoadingDescription, setIsLoadingDescription] = React.useState(false);
   const prefix = `/${lang ?? "en"}`;
+
+  React.useEffect(() => {
+    if (selectedSchool) trackEvent("school_view", selectedSchool.slug);
+  }, [selectedSchool]);
 
   React.useEffect(() => {
     if (selectedSchool) {
@@ -156,6 +161,7 @@ const Catalog: React.FC<CatalogProps> = ({ schools, apiKey, selectedSchool }) =>
                         target="_blank"
                         rel="noopener noreferrer"
                         className="text-lg text-indigo-600 hover:underline break-all"
+                        onClick={() => trackEvent("school_website", selectedSchool.slug)}
                       >
                         {selectedSchool.website.replace(/^https?:\/\//, "").replace(/\/$/, "")}
                       </a>

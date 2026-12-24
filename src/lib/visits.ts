@@ -17,6 +17,11 @@ export function tbilisiDay(now = new Date()): string {
   }).format(now);
 }
 
+export function tbilisiDayDaysAgo(daysAgo: number, now = new Date()): string {
+  const [year, month, day] = tbilisiDay(now).split("-").map(Number);
+  return new Date(Date.UTC(year, month - 1, day - daysAgo)).toISOString().slice(0, 10);
+}
+
 function countryCode(address: string): string {
   const ip = address.startsWith("::ffff:") ? address.slice(7) : address;
   const country = geoip.lookup(ip)?.country;

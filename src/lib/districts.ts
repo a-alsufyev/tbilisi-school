@@ -20,21 +20,21 @@ export const DISTRICT_IDS = [
 
 export type DistrictId = (typeof DISTRICT_IDS)[number];
 
-export type DistrictLabels = { en: string; ru: string; ge: string; de: string };
+export type DistrictLabels = { en: string; ru: string; ka: string; de: string; hy: string; tr: string };
 
 type Ring = ReadonlyArray<readonly [number, number]>;
 
 export const DISTRICT_LABELS: Record<DistrictId, DistrictLabels> = {
-  saburtalo: { en: "Saburtalo", ru: "Сабуртало", ge: "საბურთალო", de: "Saburtalo" },
-  vake: { en: "Vake", ru: "Ваке", ge: "ვაკე", de: "Wake" },
-  mtatsminda: { en: "Mtatsminda", ru: "Мтацминда", ge: "მთაწმინდა", de: "Mtazminda" },
-  krtsanisi: { en: "Krtsanisi", ru: "Крцаниси", ge: "კრწანისი", de: "Krzanisi" },
-  isani: { en: "Isani", ru: "Исани", ge: "ისანი", de: "Isani" },
-  samgori: { en: "Samgori", ru: "Самгори", ge: "სამგორი", de: "Samgori" },
-  chughureti: { en: "Chughureti", ru: "Чугурети", ge: "ჩუღურეთი", de: "Tschughureti" },
-  didube: { en: "Didube", ru: "Дидубе", ge: "დიდუბე", de: "Didube" },
-  nadzaladevi: { en: "Nadzaladevi", ru: "Надзаладеви", ge: "ნაძალადევი", de: "Nadsaladewi" },
-  gldani: { en: "Gldani", ru: "Глдани", ge: "გლდანი", de: "Gldani" },
+  saburtalo: { en: "Saburtalo", ru: "Сабуртало", ka: "საბურთალო", de: "Saburtalo", hy: "Սաբուրթալո", tr: "Saburtalo" },
+  vake: { en: "Vake", ru: "Ваке", ka: "ვაკე", de: "Wake", hy: "Վակե", tr: "Vake" },
+  mtatsminda: { en: "Mtatsminda", ru: "Мтацминда", ka: "მთაწმინდა", de: "Mtazminda", hy: "Մթածմինդա", tr: "Mtatsminda" },
+  krtsanisi: { en: "Krtsanisi", ru: "Крцаниси", ka: "კრწანისი", de: "Krzanisi", hy: "ԿրԾանիսի", tr: "Krtsanisi" },
+  isani: { en: "Isani", ru: "Исани", ka: "ისანი", de: "Isani", hy: "Իսանի", tr: "İsani" },
+  samgori: { en: "Samgori", ru: "Самгори", ka: "სამგორი", de: "Samgori", hy: "Սամգորի", tr: "Samgori" },
+  chughureti: { en: "Chughureti", ru: "Чугурети", ka: "ჩუღურეთი", de: "Tschughureti", hy: "Չուղուրեթի", tr: "Çughureti" },
+  didube: { en: "Didube", ru: "Дидубе", ka: "დიდუბე", de: "Didube", hy: "Դիդուբե", tr: "Didube" },
+  nadzaladevi: { en: "Nadzaladevi", ru: "Надзаладеви", ka: "ნაძალადევი", de: "Nadsaladewi", hy: "Նაძալադևի", tr: "Nadzaladevi" },
+  gldani: { en: "Gldani", ru: "Глдани", ka: "გლდანი", de: "Gldani", hy: "Գլդանի", tr: "Gldani" },
 };
 
 const ALIASES: Record<string, DistrictId> = {
@@ -42,40 +42,52 @@ const ALIASES: Record<string, DistrictId> = {
   сабуртало: "saburtalo",
   საბურთალო: "saburtalo",
   საბურთალოს: "saburtalo",
+  սաբուրթալո: "saburtalo",
   vake: "vake",
   ваке: "vake",
   ვაკე: "vake",
   ვაკის: "vake",
+  վակե: "vake",
   wake: "vake",
   mtatsminda: "mtatsminda",
   мтацминда: "mtatsminda",
   მთაწმინდა: "mtatsminda",
+  մթածմինդա: "mtatsminda",
   mtazminda: "mtatsminda",
   krtsanisi: "krtsanisi",
   крцаниси: "krtsanisi",
   კრწანისი: "krtsanisi",
+  կրծանիսի: "krtsanisi",
   krzanisi: "krtsanisi",
   isani: "isani",
   исани: "isani",
   ისანი: "isani",
+  իսանի: "isani",
+  i̇sani: "isani",
   samgori: "samgori",
   самгори: "samgori",
   სამგორი: "samgori",
+  սամգորի: "samgori",
   chughureti: "chughureti",
   чугурети: "chughureti",
   ჩუღურეთი: "chughureti",
+  չուղուրեթի: "chughureti",
+  çughureti: "chughureti",
   tschughureti: "chughureti",
   chugureti: "chughureti",
   didube: "didube",
   дидубе: "didube",
   დიდუბე: "didube",
+  դիդուբե: "didube",
   nadzaladevi: "nadzaladevi",
   надзаладеви: "nadzaladevi",
   ნაძალადევი: "nadzaladevi",
+  նაძալադևի: "nadzaladevi",
   nadsaladewi: "nadzaladevi",
   gldani: "gldani",
   глдани: "gldani",
   გლდანი: "gldani",
+  գլդանի: "gldani",
   "старый город": "mtatsminda",
   "старом городе": "mtatsminda",
   "старого города": "mtatsminda",
@@ -224,7 +236,7 @@ function foldDistrictQuery(input: string): string {
     .replace(/ё/g, "е")
     .replace(/[-–]/g, " ")
     .replace(/районе|района|району|район/g, " ")
-    .replace(/district|bezirk|რაიონი/g, " ")
+    .replace(/district|bezirk|რაიონი|շրջան|ilçe|ilce/g, " ")
     .replace(/\s+/g, " ")
     .trim();
 }
@@ -253,12 +265,12 @@ const AREAS: { id: AreaId; districts: readonly DistrictId[]; aliases: readonly s
   {
     id: "north",
     districts: ["gldani", "nadzaladevi", "didube"],
-    aliases: ["севере", "севера", "северу", "север", "north", "norden", "ჩრდილოეთით", "ჩრდილოეთ"],
+    aliases: ["севере", "севера", "северу", "север", "north", "norden", "ჩრდილოეთით", "ჩრდილოეთ", "հյուսիսում", "հյուսիս", "kuzeyde", "kuzey"],
   },
   {
     id: "south",
     districts: ["krtsanisi"],
-    aliases: ["юге", "юга", "югу", "юг", "south", "süden", "suden", "სამხრეთით", "სამხრეთ"],
+    aliases: ["юге", "юга", "югу", "юг", "south", "süden", "suden", "სამხრეთით", "სამხრეთ", "հարավում", "հարավ", "güneyde", "guneyde", "güney"],
   },
   {
     id: "center",
@@ -273,17 +285,21 @@ const AREAS: { id: AreaId; districts: readonly DistrictId[]; aliases: readonly s
       "zentrum",
       "ცენტრში",
       "ცენტრ",
+      "կենտրոնում",
+      "կենտրոն",
+      "merkezde",
+      "merkez",
     ],
   },
   {
     id: "west",
     districts: ["vake", "saburtalo"],
-    aliases: ["западе", "запада", "западу", "запад", "west", "westen", "დასავლეთით", "დასავლეთ"],
+    aliases: ["западе", "запада", "западу", "запад", "west", "westen", "დასავლეთით", "დასავლეთ", "արևմուտքում", "արևմուտք", "batıda", "batida", "batı"],
   },
   {
     id: "east",
     districts: ["isani", "samgori"],
-    aliases: ["востоке", "востока", "востоку", "восток", "east", "osten", "აღმოსავლეთით", "აღმოსავლეთ"],
+    aliases: ["востоке", "востока", "востоку", "восток", "east", "osten", "აღმოსავლეთით", "აღმოსავლეთ", "արևելքում", "արևելք", "doğuda", "doguda", "doğu"],
   },
   {
     id: "rightBank",
@@ -298,6 +314,10 @@ const AREAS: { id: AreaId; districts: readonly DistrictId[]; aliases: readonly s
       "rechtes ufer",
       "მარჯვენა სანაპირო",
       "მარჯვენა ნაპირ",
+      "աջ ափին",
+      "աջ ափ",
+      "sağ kıyıda",
+      "sag kiyida",
     ],
   },
   {
@@ -313,6 +333,10 @@ const AREAS: { id: AreaId; districts: readonly DistrictId[]; aliases: readonly s
       "linkes ufer",
       "მარცხენა სანაპირო",
       "მარცხენა ნაპირ",
+      "ձախ ափին",
+      "ձախ ափ",
+      "sol kıyıda",
+      "sol kiyida",
     ],
   },
 ];
@@ -350,14 +374,14 @@ function rejectsArea(input: string): boolean {
   return /(?:^|\s)(?:не|not|nicht)\s+(?:на|в|во|in|im|am)\s+/i.test(input);
 }
 
-const AREA_LABELS: Record<AreaId, { cyr: string; lat: string; ge: string; de: string }> = {
-  north: { cyr: "на севере", lat: "north", ge: "ჩრდილოეთით", de: "Norden" },
-  south: { cyr: "на юге", lat: "south", ge: "სამხრეთით", de: "Süden" },
-  center: { cyr: "в центре", lat: "center", ge: "ცენტრში", de: "Zentrum" },
-  west: { cyr: "на западе", lat: "west", ge: "დასავლეთით", de: "Westen" },
-  east: { cyr: "на востоке", lat: "east", ge: "აღმოსავლეთით", de: "Osten" },
-  rightBank: { cyr: "на правом берегу", lat: "right bank", ge: "მარჯვენა სანაპირო", de: "rechtes Ufer" },
-  leftBank: { cyr: "на левом берегу", lat: "left bank", ge: "მარცხენა სანაპირო", de: "linkes Ufer" },
+const AREA_LABELS: Record<AreaId, { cyr: string; lat: string; ka: string; de: string; hy: string; tr: string }> = {
+  north: { cyr: "на севере", lat: "north", ka: "ჩრდილოეთით", de: "Norden", hy: "հյուսիսում", tr: "kuzeyde" },
+  south: { cyr: "на юге", lat: "south", ka: "სამხრეთით", de: "Süden", hy: "հարավում", tr: "güneyde" },
+  center: { cyr: "в центре", lat: "center", ka: "ცენტრში", de: "Zentrum", hy: "կենտրոնում", tr: "merkezde" },
+  west: { cyr: "на западе", lat: "west", ka: "დასავლეთით", de: "Westen", hy: "արևմուտքում", tr: "batıda" },
+  east: { cyr: "на востоке", lat: "east", ka: "აღმოსავლეთით", de: "Osten", hy: "արևելքում", tr: "doğuda" },
+  rightBank: { cyr: "на правом берегу", lat: "right bank", ka: "მარჯვენა სანაპირო", de: "rechtes Ufer", hy: "աջ ափին", tr: "sağ kıyıda" },
+  leftBank: { cyr: "на левом берегу", lat: "left bank", ka: "მარცხენა სანაპირო", de: "linkes Ufer", hy: "ձախ ափին", tr: "sol kıyıda" },
 };
 
 const GERMAN_AREA_ALIASES = new Set(["norden", "süden", "suden", "westen", "osten", "zentrum"]);
@@ -369,19 +393,23 @@ function foldSpelling(value: string): string {
 function districtAliasLabel(id: DistrictId, alias: string): string {
   const labels = DISTRICT_LABELS[id];
   const folded = foldSpelling(alias);
-  for (const label of [labels.ru, labels.en, labels.ge, labels.de]) {
+  for (const label of [labels.ru, labels.en, labels.ka, labels.de, labels.hy, labels.tr]) {
     if (foldSpelling(label) === folded) return label;
   }
-  if (/[ა-ჰ]/.test(alias)) return labels.ge;
+  if (/[ა-ჰ]/.test(alias)) return labels.ka;
+  if (/[\u0531-\u0587]/.test(alias)) return labels.hy;
   if (/[а-яё]/i.test(alias)) return labels.ru;
+  if (/[ğıüşöçİĞÜŞÖÇ]/.test(alias)) return labels.tr;
   return labels.en;
 }
 
 function areaAliasLabel(id: AreaId, alias: string): string {
   const labels = AREA_LABELS[id];
-  if (/[ა-ჰ]/.test(alias)) return labels.ge;
+  if (/[ა-ჰ]/.test(alias)) return labels.ka;
+  if (/[\u0531-\u0587]/.test(alias)) return labels.hy;
   if (/[а-яё]/i.test(alias)) return labels.cyr;
   if (GERMAN_AREA_ALIASES.has(foldSpelling(alias))) return labels.de;
+  if (/[ğıüşöçİĞÜŞÖÇ]/.test(alias)) return labels.tr;
   return labels.lat;
 }
 
@@ -397,7 +425,7 @@ export function placeSpellings(): { key: string; label: string; replacement: str
 
   for (const id of DISTRICT_IDS) {
     const labels = DISTRICT_LABELS[id];
-    for (const label of [labels.en, labels.ru, labels.ge, labels.de]) add(label, label, label);
+    for (const label of [labels.en, labels.ru, labels.ka, labels.de, labels.hy, labels.tr]) add(label, label, label);
   }
   for (const [alias, id] of Object.entries(ALIASES)) {
     const label = districtAliasLabel(id, alias);

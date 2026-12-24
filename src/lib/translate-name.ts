@@ -3,8 +3,10 @@ import { ADMIN_LOCALES, type AdminLocale, type AdminTranslation } from "../admin
 const API_LANG: Record<AdminLocale, string> = {
   en: "en",
   ru: "ru",
-  ge: "ka",
+  ka: "ka",
   de: "de",
+  hy: "hy",
+  tr: "tr",
 };
 
 function decodeEntities(value: string): string {
@@ -66,12 +68,9 @@ async function translateText(text: string, from: AdminLocale, to: AdminLocale): 
 export async function fillMissingNameTranslations(
   translations: Record<AdminLocale, AdminTranslation>
 ): Promise<{ translations: Record<AdminLocale, AdminTranslation>; incomplete: boolean }> {
-  const next: Record<AdminLocale, AdminTranslation> = {
-    en: { ...translations.en },
-    ru: { ...translations.ru },
-    ge: { ...translations.ge },
-    de: { ...translations.de },
-  };
+  const next = Object.fromEntries(
+    ADMIN_LOCALES.map((locale) => [locale, { ...translations[locale] }])
+  ) as Record<AdminLocale, AdminTranslation>;
   const filled = ADMIN_LOCALES.filter((locale) => next[locale].name.trim());
   const missing = ADMIN_LOCALES.filter((locale) => !next[locale].name.trim());
   if (filled.length === 0 || missing.length === 0) {

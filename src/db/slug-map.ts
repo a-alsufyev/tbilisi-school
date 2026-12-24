@@ -19,5 +19,5 @@ export const FILE_SLUG_TO_URL_SLUG: Record<string, string> = {
   british_georgian_academy: "british-georgian-academy",
 };
 
-export const LOCALES = ["en", "ru", "ge", "de"] as const;
+export const LOCALES = ["en", "ru", "ka", "de", "hy", "tr"] as const;
 export type Locale = (typeof LOCALES)[number];

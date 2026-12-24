@@ -7,7 +7,7 @@ import { parseLegacyCost } from "../lib/cost";
 import { parseSchoolsCsv } from "./parse-csv";
 import { FILE_SLUG_TO_URL_SLUG, LOCALES } from "./slug-map";
 
-type NameEntry = { en: string; ru: string; ge: string; de: string };
+type NameEntry = { en: string; ru: string; ka: string; de: string; hy: string; tr: string };
 
 function parseCoordinates(value: string): { lat: number | null; lng: number | null } {
   const parts = value.split(",").map((part) => parseFloat(part.trim()));
@@ -88,8 +88,10 @@ export async function seedIfEmpty(): Promise<void> {
     const names = namesByFileSlug[school.slug] ?? {
       en: school.name,
       ru: school.name,
-      ge: school.name,
+      ka: school.name,
       de: school.name,
+      hy: school.name,
+      tr: school.name,
     };
     const description = readDescription(school.slug, school.comment || "");
 

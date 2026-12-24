@@ -82,8 +82,10 @@ export async function assignSlug(input: AdminSchoolInput, exceptId?: string): Pr
     suggestSlug([
       input.translations.en.name,
       input.translations.ru.name,
-      input.translations.ge.name,
+      input.translations.ka.name,
       input.translations.de.name,
+      input.translations.hy.name,
+      input.translations.tr.name,
     ]),
     exceptId
   );
