@@ -5,6 +5,7 @@ import { BookOpen, CreditCard, Languages, Loader2, MapPin, Send, Trash2 } from "
 import { formatInstructionLanguagesLabel } from "../admin/languages";
 import { joinLookupLabels } from "../lib/lookups";
 import { primarySchoolName } from "../hooks/useSchoolTranslations";
+import { plainAssistantReply } from "../lib/assistant-text";
 import { clearDialogue, getDialogue, sendDialogueMessage, setDialogueDraft, subscribeDialogue } from "../lib/assistant-session";
 import { formatSchoolCost } from "../lib/cost";
 import { trackEvent } from "../lib/track";
@@ -285,7 +286,9 @@ export default function AssistantPage() {
                   : "max-w-full rounded-2xl border border-gray-100 bg-gray-50 px-4 py-3 text-gray-900"
               }
             >
-              <p className="whitespace-pre-wrap leading-relaxed">{turn.content}</p>
+              <p className="whitespace-pre-wrap leading-relaxed">
+                {turn.role === "assistant" ? plainAssistantReply(turn.content) || turn.content : turn.content}
+              </p>
               {turn.role === "assistant" && turn.comparison && turn.comparison.length >= 2 ? (
                 <ComparisonTable schools={turn.comparison} />
               ) : (

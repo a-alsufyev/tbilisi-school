@@ -22,6 +22,7 @@ import {
   type PricePeriod,
   type SchoolSearchFilters,
 } from "./school-filters";
+import { plainAssistantReply } from "./assistant-text";
 import { normalizeUiLanguage, isSafeSchoolIdentifier, type UiLang } from "./schools";
 import {
   applyQueryTypos,
@@ -172,7 +173,7 @@ const COMPARE_TOOL: OpenAI.ChatCompletionTool = {
 };
 
 function textOrFallback(content: string | null | undefined, locale: UiLang): string {
-  const text = content?.trim();
+  const text = plainAssistantReply(content ?? "");
   return text ? text : FALLBACK[locale];
 }
 
@@ -761,10 +762,10 @@ export async function runAssistant(input: {
 }): Promise<AssistantReply> {
   const locale = normalizeUiLanguage(input.locale);
   const prepared = prepareTurns(input.messages, input.schools, locale);
-  if (prepared.reply) return { reply: prepared.reply, schools: [], comparison: null };
+  if (prepared.reply) return { reply: plainAssistantReply(prepared.reply) || prepared.reply, schools: [], comparison: null };
   const dialogue = prepared.messages;
   const grounded = answerAboutShownPrograms(dialogue, input.schools, locale);
-  if (grounded) return grounded;
+  if (grounded) return { ...grounded, reply: plainAssistantReply(grounded.reply) || grounded.reply };
 
   const apiKey = process.env.OPENAI_API_KEY?.trim();
   if (!apiKey) throw new AssistantConfigError();

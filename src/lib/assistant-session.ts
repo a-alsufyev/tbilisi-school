@@ -1,3 +1,4 @@
+import { plainAssistantReply } from "./assistant-text";
 import { costCurrencyOf, costPeriodOf, costYearOf, isCostStatus } from "./cost";
 import { isSupportedUiLang } from "./schools";
 import type { School } from "../types";
@@ -90,7 +91,11 @@ function asTurn(value: unknown): DialogueTurn | null {
   if (!value || typeof value !== "object") return null;
   const row = value as Record<string, unknown>;
   if ((row.role !== "user" && row.role !== "assistant") || typeof row.content !== "string") return null;
-  const turn: DialogueTurn = { role: row.role, content: row.content.slice(0, 4000) };
+  const raw = row.content.slice(0, 4000);
+  const turn: DialogueTurn = {
+    role: row.role,
+    content: row.role === "assistant" ? plainAssistantReply(raw) || raw : raw,
+  };
   const schools = asSchools(row.schools);
   const comparison = asSchools(row.comparison);
   if (schools && schools.length > 0) turn.schools = schools;
@@ -229,7 +234,7 @@ export async function sendDialogueMessage(locale: string | undefined) {
         ...state.turns,
         {
           role: "assistant",
-          content: data.reply,
+          content: plainAssistantReply(data.reply) || data.reply,
           schools,
           comparison: comparison && comparison.length >= 2 ? comparison.slice(0, 4) : undefined,
         },

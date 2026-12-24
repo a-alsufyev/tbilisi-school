@@ -1,10 +1,20 @@
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { MessageCircle } from "lucide-react";
+import { sendDialogueMessage, setDialogueDraft } from "../../lib/assistant-session";
 
-export default function AssistantTeaser({ prefix }: { prefix: string }) {
+export default function AssistantTeaser({ prefix, lang }: { prefix: string; lang: string }) {
   const { t } = useTranslation();
-  const examples = [t("home.assistantExample1"), t("home.assistantExample2"), t("home.assistantExample3")];
+  const navigate = useNavigate();
+  const examples = [t("home.assistantExample1"), t("home.assistantExample2"), t("home.assistantTeaserExample3")];
+
+  const askAssistant = (text: string) => {
+    const question = text.trim();
+    if (!question) return;
+    setDialogueDraft(question);
+    void sendDialogueMessage(lang);
+    navigate(`${prefix}/assistant`);
+  };
 
   return (
     <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
@@ -24,13 +34,14 @@ export default function AssistantTeaser({ prefix }: { prefix: string }) {
         </div>
         <div className="space-y-3">
           {examples.map((text) => (
-            <Link
+            <button
               key={text}
-              to={`${prefix}/assistant`}
-              className="block bg-white rounded-xl px-4 py-3 text-sm text-gray-700 shadow-sm border border-gray-100 hover:border-indigo-300 transition-colors"
+              type="button"
+              onClick={() => askAssistant(text)}
+              className="block w-full text-left bg-white rounded-xl px-4 py-3 text-sm text-gray-700 shadow-sm border border-gray-100 hover:border-indigo-300 transition-colors"
             >
               “{text}”
-            </Link>
+            </button>
           ))}
         </div>
       </div>

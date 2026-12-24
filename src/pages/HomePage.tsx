@@ -35,7 +35,7 @@ export default function HomePage() {
       <MapSection schools={schools} apiKey={config?.yandexMapsApiKey || ""} prefix={prefix} />
       <Districts schools={schools} prefix={prefix} />
       <Collections schools={schools} prefix={prefix} />
-      <AssistantTeaser prefix={prefix} />
+      <AssistantTeaser prefix={prefix} lang={lang ?? "en"} />
       <FeaturedSchools schools={schools} prefix={prefix} />
     </div>
   );
