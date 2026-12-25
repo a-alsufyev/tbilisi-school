@@ -28,6 +28,7 @@ import {
   listLookupItems,
   updateLookupItem,
 } from "../db/lookup-queries";
+import { getAssistantConversation, listAssistantConversations } from "../db/assistant-queries";
 import { adminEventStats } from "../lib/events";
 import { visitDays } from "../lib/visits";
 
@@ -175,6 +176,24 @@ async function listEvents(_req: Request, res: Response): Promise<void> {
   res.json(await adminEventStats());
 }
 
+async function listAssistantDialogs(_req: Request, res: Response): Promise<void> {
+  res.json(await listAssistantConversations());
+}
+
+async function readAssistantDialog(req: Request, res: Response): Promise<void> {
+  const id = req.params.id;
+  if (!UUID_RE.test(id)) {
+    res.status(400).json({ error: "invalid_id" });
+    return;
+  }
+  const conversation = await getAssistantConversation(id);
+  if (!conversation) {
+    res.status(404).json({ error: "not_found" });
+    return;
+  }
+  res.json(conversation);
+}
+
 async function listLookups(_req: Request, res: Response): Promise<void> {
   res.json(await listLookupItems());
 }
@@ -254,6 +273,8 @@ export function registerAdminRoutes(app: Express): void {
   app.put("/api/admin/schools/:id", requireAdmin, asyncRoute(update));
   app.get("/api/admin/visits", requireAdmin, asyncRoute(listVisits));
   app.get("/api/admin/events", requireAdmin, asyncRoute(listEvents));
+  app.get("/api/admin/assistant/conversations", requireAdmin, asyncRoute(listAssistantDialogs));
+  app.get("/api/admin/assistant/conversations/:id", requireAdmin, asyncRoute(readAssistantDialog));
   app.get("/api/admin/lookups", requireAdmin, asyncRoute(listLookups));
   app.post("/api/admin/lookups", requireAdmin, asyncRoute(createLookup));
   app.patch("/api/admin/lookups/:id", requireAdmin, asyncRoute(renameLookup));

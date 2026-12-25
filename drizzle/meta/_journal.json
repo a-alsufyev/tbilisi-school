@@ -85,6 +85,13 @@
       "when": 1791072000000,
       "tag": "0011_georgian_locale_ka",
       "breakpoints": true
+    },
+    {
+      "idx": 12,
+      "version": "7",
+      "when": 1791075000000,
+      "tag": "0012_assistant_logs",
+      "breakpoints": true
     }
   ]
 }

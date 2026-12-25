@@ -724,12 +724,16 @@ async function comparePayload(
   };
 }
 
+const CONVERSATION_ID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
 export function parseAssistantRequest(
   body: unknown
-): { locale: string; messages: AssistantTurn[] } | null {
+): { locale: string; messages: AssistantTurn[]; conversationId: string } | null {
   if (!body || typeof body !== "object") return null;
   const record = body as Record<string, unknown>;
   const locale = typeof record.locale === "string" ? record.locale : "en";
+  const conversationId = typeof record.conversationId === "string" ? record.conversationId.trim() : "";
+  if (!CONVERSATION_ID_RE.test(conversationId)) return null;
   if (!Array.isArray(record.messages)) return null;
   if (record.messages.length === 0 || record.messages.length > MAX_MESSAGES) return null;
 
@@ -752,7 +756,7 @@ export function parseAssistantRequest(
   }
 
   if (messages[messages.length - 1]?.role !== "user") return null;
-  return { locale, messages };
+  return { locale, messages, conversationId };
 }
 
 export async function runAssistant(input: {

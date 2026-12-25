@@ -10,7 +10,8 @@ import { createServer as createViteServer, type ViteDevServer } from "vite";
 import dotenv from "dotenv";
 import { registerAdminRoutes } from "./src/admin/routes";
 import { AssistantConfigError, parseAssistantRequest, runAssistant } from "./src/lib/assistant";
-import { allowAssistantRequest } from "./src/lib/assistant-rate";
+import { latestUserText, logAssistantTurn, parseAssistantRating, rateAssistantTurn, shownSlugsFromReply } from "./src/lib/assistant-log";
+import { allowAssistantRatingRequest, allowAssistantRequest } from "./src/lib/assistant-rate";
 import { allowEventRequest } from "./src/lib/event-rate";
 import { featuredSchoolSlugs, parseEventBody, recordEvent } from "./src/lib/events";
 import { isSafeSchoolIdentifier, normalizeUiLanguage } from "./src/lib/schools";
@@ -238,16 +239,73 @@ async function startServer() {
       return;
     }
 
+    const userText = latestUserText(parsed.messages);
+
     try {
       const schools = await listSchools();
-      res.json(await runAssistant({ ...parsed, schools }));
+      const result = await runAssistant({ locale: parsed.locale, messages: parsed.messages, schools });
+      const messageId = await logAssistantTurn({
+        conversationId: parsed.conversationId,
+        locale: parsed.locale,
+        userText,
+        assistantText: result.reply,
+        shownSlugs: shownSlugsFromReply(result),
+        status: "ok",
+      });
+      res.json(messageId ? { ...result, messageId } : result);
     } catch (error) {
       if (error instanceof AssistantConfigError) {
+        await logAssistantTurn({
+          conversationId: parsed.conversationId,
+          locale: parsed.locale,
+          userText,
+          assistantText: null,
+          shownSlugs: [],
+          status: "assistant_unavailable",
+        });
         res.status(503).json({ error: "assistant_unavailable" });
         return;
       }
       console.error("Assistant request failed");
+      await logAssistantTurn({
+        conversationId: parsed.conversationId,
+        locale: parsed.locale,
+        userText,
+        assistantText: null,
+        shownSlugs: [],
+        status: "assistant_failed",
+      });
       res.status(502).json({ error: "assistant_failed" });
+    }
+  });
+
+  app.post("/api/assistant/rating", async (req, res) => {
+    const parsed = parseAssistantRating(req.body);
+    if (!parsed) {
+      res.status(400).json({ error: "invalid_request" });
+      return;
+    }
+
+    const ip = req.ip || "unknown";
+    if (!allowAssistantRatingRequest(ip)) {
+      res.status(429).json({ error: "rate_limited" });
+      return;
+    }
+
+    try {
+      const result = await rateAssistantTurn(parsed);
+      if (result === "not_found") {
+        res.status(404).json({ error: "not_found" });
+        return;
+      }
+      if (result === "not_rateable") {
+        res.status(400).json({ error: "invalid_request" });
+        return;
+      }
+      res.json({ ok: true });
+    } catch (error) {
+      console.error("Assistant rating failed:", error);
+      res.status(500).json({ error: "Internal server error" });
     }
   });
 

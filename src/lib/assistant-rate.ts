@@ -13,3 +13,18 @@ export function allowAssistantRequest(ip: string): boolean {
   hits.set(ip, recent);
   return true;
 }
+
+const RATING_LIMIT = 60;
+const ratingHits = new Map<string, number[]>();
+
+export function allowAssistantRatingRequest(ip: string): boolean {
+  const now = Date.now();
+  const recent = (ratingHits.get(ip) ?? []).filter((time) => now - time < WINDOW_MS);
+  if (recent.length >= RATING_LIMIT) {
+    ratingHits.set(ip, recent);
+    return false;
+  }
+  recent.push(now);
+  ratingHits.set(ip, recent);
+  return true;
+}

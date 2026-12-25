@@ -94,3 +94,31 @@ export const schoolLookupItems = pgTable(
   },
   (table) => [primaryKey({ columns: [table.schoolId, table.itemId] })]
 );
+
+export const assistantConversations = pgTable("assistant_conversations", {
+  id: uuid("id").primaryKey(),
+  locale: text("locale").notNull(),
+  createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).defaultNow().notNull(),
+});
+
+export const assistantTurns = pgTable("assistant_turns", {
+  id: uuid("id").defaultRandom().primaryKey(),
+  conversationId: uuid("conversation_id")
+    .notNull()
+    .references(() => assistantConversations.id, { onDelete: "cascade" }),
+  userText: text("user_text").notNull(),
+  assistantText: text("assistant_text"),
+  shownSlugs: text("shown_slugs").array().notNull().default(sql`'{}'::text[]`),
+  status: text("status").notNull(),
+  createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
+});
+
+export const assistantRatings = pgTable("assistant_ratings", {
+  turnId: uuid("turn_id")
+    .primaryKey()
+    .references(() => assistantTurns.id, { onDelete: "cascade" }),
+  value: text("value").notNull(),
+  comment: text("comment"),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).defaultNow().notNull(),
+});

@@ -11,14 +11,35 @@ export type DialogueTurn = {
   content: string;
   schools?: School[];
   comparison?: School[];
+  messageId?: string;
+  rating?: "up" | "down";
+  ratingComment?: string;
 };
 
 type DialogueState = {
+  conversationId: string;
   turns: DialogueTurn[];
   draft: string;
   pending: boolean;
   error: string | null;
 };
+
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+function newConversationId(): string {
+  if (typeof crypto !== "undefined" && typeof crypto.randomUUID === "function") {
+    return crypto.randomUUID();
+  }
+  return "xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g, (char) => {
+    const nibble = Math.floor(Math.random() * 16);
+    const value = char === "x" ? nibble : (nibble & 0x3) | 0x8;
+    return value.toString(16);
+  });
+}
+
+function asConversationId(value: unknown): string {
+  return typeof value === "string" && UUID_RE.test(value) ? value : newConversationId();
+}
 
 type Listener = () => void;
 
@@ -100,18 +121,34 @@ function asTurn(value: unknown): DialogueTurn | null {
   const comparison = asSchools(row.comparison);
   if (schools && schools.length > 0) turn.schools = schools;
   if (comparison && comparison.length >= 2) turn.comparison = comparison.slice(0, 4);
+  if (row.role === "assistant" && typeof row.messageId === "string" && UUID_RE.test(row.messageId)) {
+    turn.messageId = row.messageId;
+  }
+  if (row.role === "assistant" && (row.rating === "up" || row.rating === "down")) {
+    turn.rating = row.rating;
+  }
+  if (row.role === "assistant" && typeof row.ratingComment === "string" && row.ratingComment.trim()) {
+    turn.ratingComment = row.ratingComment.trim().slice(0, 500);
+  }
   return turn;
 }
 
 function load(): DialogueState {
-  const blank: DialogueState = { turns: [], draft: "", pending: false, error: null };
+  const blank: DialogueState = {
+    conversationId: newConversationId(),
+    turns: [],
+    draft: "",
+    pending: false,
+    error: null,
+  };
   if (typeof sessionStorage === "undefined") return blank;
   try {
     const raw = sessionStorage.getItem(STORAGE_KEY);
     if (!raw) return blank;
-    const parsed = JSON.parse(raw) as { turns?: unknown; draft?: unknown; error?: unknown };
+    const parsed = JSON.parse(raw) as { conversationId?: unknown; turns?: unknown; draft?: unknown; error?: unknown };
     const turns = Array.isArray(parsed.turns) ? parsed.turns.map(asTurn).filter((turn): turn is DialogueTurn => turn !== null) : [];
     return {
+      conversationId: asConversationId(parsed.conversationId),
       turns: turns.slice(-MAX_STORED_TURNS),
       draft: typeof parsed.draft === "string" ? parsed.draft.slice(0, 4000) : "",
       pending: false,
@@ -131,6 +168,7 @@ function persist(current: DialogueState) {
     sessionStorage.setItem(
       STORAGE_KEY,
       JSON.stringify({
+        conversationId: current.conversationId,
         turns: turns.slice(-MAX_STORED_TURNS),
         draft,
         error: current.error,
@@ -167,7 +205,7 @@ export function setDialogueDraft(draft: string) {
 
 export function clearDialogue() {
   requestId += 1;
-  state = { turns: [], draft: "", pending: false, error: null };
+  state = { conversationId: newConversationId(), turns: [], draft: "", pending: false, error: null };
   emit();
 }
 
@@ -205,12 +243,13 @@ export async function sendDialogueMessage(locale: string | undefined) {
     const response = await fetch("/api/assistant", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ locale, messages: history }),
+      body: JSON.stringify({ locale, conversationId: state.conversationId, messages: history }),
     });
     const data = (await response.json().catch(() => ({}))) as {
       reply?: string;
       schools?: School[];
       comparison?: School[] | null;
+      messageId?: string;
       error?: string;
     };
     if (id !== requestId) return;
@@ -228,6 +267,7 @@ export async function sendDialogueMessage(locale: string | undefined) {
     if (id !== requestId) return;
     const schools = asSchools(data.schools) ?? [];
     const comparison = asSchools(data.comparison);
+    const messageId = typeof data.messageId === "string" && UUID_RE.test(data.messageId) ? data.messageId : undefined;
     state = {
       ...state,
       turns: [
@@ -237,6 +277,7 @@ export async function sendDialogueMessage(locale: string | undefined) {
           content: plainAssistantReply(data.reply) || data.reply,
           schools,
           comparison: comparison && comparison.length >= 2 ? comparison.slice(0, 4) : undefined,
+          messageId,
         },
       ],
       pending: false,
@@ -253,4 +294,47 @@ export async function sendDialogueMessage(locale: string | undefined) {
     };
     emit();
   }
+}
+
+export async function rateAssistantReply(messageId: string, value: "up" | "down", comment?: string): Promise<boolean> {
+  const turn = state.turns.find((item) => item.role === "assistant" && item.messageId === messageId);
+  if (!turn) return false;
+  const previous = { rating: turn.rating, ratingComment: turn.ratingComment };
+  const nextComment = value === "down" ? comment?.trim().slice(0, 500) : undefined;
+  state = {
+    ...state,
+    turns: state.turns.map((item) =>
+      item.messageId === messageId
+        ? { ...item, rating: value, ratingComment: nextComment || undefined }
+        : item
+    ),
+  };
+  emit();
+
+  try {
+    const response = await fetch("/api/assistant/rating", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        conversationId: state.conversationId,
+        messageId,
+        value,
+        comment: nextComment || undefined,
+      }),
+    });
+    if (response.ok) return true;
+  } catch {
+    // Keep the previous rating if the request never reached the server.
+  }
+
+  state = {
+    ...state,
+    turns: state.turns.map((item) =>
+      item.messageId === messageId
+        ? { ...item, rating: previous.rating, ratingComment: previous.ratingComment }
+        : item
+    ),
+  };
+  emit();
+  return false;
 }

@@ -1,12 +1,12 @@
 import { FormEvent, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { Link, useParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
-import { BookOpen, CreditCard, Languages, Loader2, MapPin, Send, Trash2 } from "lucide-react";
+import { BookOpen, CreditCard, Languages, Loader2, MapPin, Send, ThumbsDown, ThumbsUp, Trash2 } from "lucide-react";
 import { formatInstructionLanguagesLabel } from "../admin/languages";
 import { joinLookupLabels } from "../lib/lookups";
 import { primarySchoolName } from "../hooks/useSchoolTranslations";
 import { plainAssistantReply } from "../lib/assistant-text";
-import { clearDialogue, getDialogue, sendDialogueMessage, setDialogueDraft, subscribeDialogue } from "../lib/assistant-session";
+import { clearDialogue, getDialogue, rateAssistantReply, sendDialogueMessage, setDialogueDraft, subscribeDialogue } from "../lib/assistant-session";
 import { formatSchoolCost } from "../lib/cost";
 import { trackEvent } from "../lib/track";
 import { externalHref } from "../lib/website";
@@ -197,6 +197,99 @@ function ComparisonTable({ schools }: { schools: School[] }) {
   );
 }
 
+function ReplyRating({
+  messageId,
+  rating,
+  ratingComment,
+}: {
+  messageId: string;
+  rating?: "up" | "down";
+  ratingComment?: string;
+}) {
+  const { t } = useTranslation();
+  const [comment, setComment] = useState(ratingComment ?? "");
+  const [commentSent, setCommentSent] = useState(Boolean(ratingComment));
+
+  useEffect(() => {
+    setComment(ratingComment ?? "");
+    setCommentSent(Boolean(ratingComment));
+  }, [ratingComment, messageId]);
+
+  return (
+    <div className="mt-3 border-t border-gray-200 pt-3">
+      <p className="text-xs text-gray-500">{t("assistant.ratePrompt")}</p>
+      <div className="mt-2 flex flex-wrap gap-2">
+        <button
+          type="button"
+          aria-pressed={rating === "up"}
+          onClick={() => void rateAssistantReply(messageId, "up")}
+          className={`inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-sm ${
+            rating === "up"
+              ? "border-indigo-600 bg-indigo-600 text-white"
+              : "border-gray-200 bg-white text-gray-700 hover:bg-gray-100"
+          }`}
+        >
+          <ThumbsUp className="h-4 w-4" />
+          {t("assistant.rateUp")}
+        </button>
+        <button
+          type="button"
+          aria-pressed={rating === "down"}
+          onClick={() => void rateAssistantReply(messageId, "down", comment)}
+          className={`inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-sm ${
+            rating === "down"
+              ? "border-indigo-600 bg-indigo-600 text-white"
+              : "border-gray-200 bg-white text-gray-700 hover:bg-gray-100"
+          }`}
+        >
+          <ThumbsDown className="h-4 w-4" />
+          {t("assistant.rateDown")}
+        </button>
+      </div>
+      {rating === "down" && (
+        <form
+          className="mt-2"
+          onSubmit={(event) => {
+            event.preventDefault();
+            void rateAssistantReply(messageId, "down", comment).then((saved) => {
+              if (saved) setCommentSent(true);
+            });
+          }}
+        >
+          <label htmlFor={`assistant-rate-comment-${messageId}`} className="sr-only">
+            {t("assistant.rateComment")}
+          </label>
+          <textarea
+            id={`assistant-rate-comment-${messageId}`}
+            value={comment}
+            maxLength={500}
+            rows={2}
+            placeholder={t("assistant.rateComment")}
+            onChange={(event) => {
+              setComment(event.target.value);
+              setCommentSent(false);
+            }}
+            className="w-full resize-none rounded-lg border border-gray-200 bg-white px-3 py-2 text-sm text-gray-900 outline-none focus:border-indigo-400"
+          />
+          <div className="mt-2 flex items-center gap-3">
+            <button
+              type="submit"
+              disabled={comment.trim().length === 0}
+              className="rounded-lg border border-gray-200 bg-white px-3 py-1.5 text-sm text-gray-700 hover:bg-gray-100 disabled:cursor-not-allowed disabled:opacity-50"
+            >
+              {t("assistant.rateCommentSend")}
+            </button>
+            {commentSent && ratingComment && (
+              <span className="text-xs text-gray-500">{t("assistant.rateThanks")}</span>
+            )}
+          </div>
+        </form>
+      )}
+      {rating === "up" && <p className="mt-2 text-xs text-gray-500">{t("assistant.rateThanks")}</p>}
+    </div>
+  );
+}
+
 export default function AssistantPage() {
   const { t } = useTranslation();
   const { lang } = useParams();
@@ -271,8 +364,9 @@ export default function AssistantPage() {
     <div className="mx-auto flex min-h-[calc(100vh-8rem)] max-w-4xl flex-col px-4 py-8">
       <h1 className="text-3xl font-bold text-gray-900">{t("assistant.title")}</h1>
       <p className="mt-2 text-gray-600">{t("assistant.subtitle")}</p>
+      <p className="mt-2 text-sm text-gray-500">{t("assistant.privacyNote")}</p>
 
-      <div className="mt-6 flex-1 space-y-4">
+      <div className="mt-6 flex-1 space-y-4 pb-40">
         {turns.map((turn, index) => (
           <div
             key={`${turn.role}-${index}`}
@@ -295,6 +389,9 @@ export default function AssistantPage() {
                 turn.role === "assistant" && turn.schools && (
                   <SchoolCards schools={turn.schools} selectedIds={selectedIds} onToggle={toggleCompared} />
                 )
+              )}
+              {turn.role === "assistant" && turn.messageId && (
+                <ReplyRating messageId={turn.messageId} rating={turn.rating} ratingComment={turn.ratingComment} />
               )}
             </div>
           </div>
